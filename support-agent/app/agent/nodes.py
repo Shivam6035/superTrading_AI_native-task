@@ -58,17 +58,33 @@ def _parse_tool_payload(content: Any) -> dict[str, Any]:
     return {}
 
 
+# def _get_llm() -> Any:
+#     settings = get_settings()
+#     if not settings.google_api_key:
+#         raise RuntimeError(
+#             "GOOGLE_API_KEY is missing. Add it to your .env file before running the agent."
+#         )
+#     model = ChatGoogleGenerativeAI(
+#         model=settings.gemini_model,
+#         google_api_key=settings.google_api_key,
+#         temperature=0.1,
+#     )
+#     return model.bind_tools(ALL_SUPPORT_TOOLS)
+
 def _get_llm() -> Any:
     settings = get_settings()
     if not settings.google_api_key:
         raise RuntimeError(
             "GOOGLE_API_KEY is missing. Add it to your .env file before running the agent."
         )
-    model = ChatGoogleGenerativeAI(
-        model=settings.gemini_model,
-        google_api_key=settings.google_api_key,
-        temperature=0.1,
-    )
+    kwargs: dict[str, Any] = {
+        "model": settings.gemini_model,
+        "google_api_key": settings.google_api_key,
+    }
+    if "flash-lite" not in settings.gemini_model.lower():
+        kwargs["temperature"] = 0.1
+
+    model = ChatGoogleGenerativeAI(**kwargs)
     return model.bind_tools(ALL_SUPPORT_TOOLS)
 
 
